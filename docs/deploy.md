@@ -1,6 +1,6 @@
 # Deploying and tearing down the preview
 
-A runbook for the first deploy of this app's `preview` environment to **https://template.autoshed.app**, and for
+A runbook for the first deploy of this app's `preview` environment to **https://sitslot.autoshed.app**, and for
 removing it again, from Windows PowerShell in the repository root. `npm run new-app` rewrites the names and the
 host in this file (see "Start a new app" in [AGENTS.md](../AGENTS.md)).
 
@@ -21,7 +21,7 @@ AAAA `100::`, DNSSEC, Full (strict) TLS), a deploy API token for that account, a
 
 - Node 24 and `npm.cmd ci` done; `main` checked out and up to date (`git switch main; git pull`).
 - Your shell is in this app's folder. Every command below acts on the app whose `wrangler.jsonc` is there.
-- `wrangler.jsonc` `env.preview` already serves `template.autoshed.app` as a Workers Custom Domain. On deploy,
+- `wrangler.jsonc` `env.preview` already serves `sitslot.autoshed.app` as a Workers Custom Domain. On deploy,
   Cloudflare creates an explicit DNS record and a certificate for that host. The explicit record is more
   specific than the wildcard `*` record, so it takes over this one host and the wildcard keeps serving the rest.
   The only conflict Cloudflare documents is an existing **CNAME** for the same host. If one exists, delete it first.
@@ -56,7 +56,7 @@ authentication error on the domain, the token is missing a permission for Custom
 ## 2. Create the preview database (Zach)
 
 ```powershell
-npx.cmd wrangler d1 create app-template-preview --config wrangler.jsonc
+npx.cmd wrangler d1 create sitslot-preview --config wrangler.jsonc
 ```
 
 If Wrangler offers to add the database to the config, answer **No**. The printed `database_id` (a UUID, not a
@@ -78,7 +78,7 @@ point to go back to if the migration goes wrong ([runbook](ops/runbook.md#restor
 printed bookmark until the smoke test after the deploy passes:
 
 ```powershell
-npx.cmd wrangler d1 time-travel info app-template-preview --config wrangler.jsonc
+npx.cmd wrangler d1 time-travel info sitslot-preview --config wrangler.jsonc
 ```
 
 Keep migrations additive (new tables, nullable columns). A migration that drops or renames a column, or adds a
@@ -105,7 +105,7 @@ read it, and Wrangler refuses to deploy while a listed secret is unset. Skip ste
 
 Needed while `WAITLIST_ENABLED` is `"true"`: the Worker refuses to start in `preview` or `production` without both
 Turnstile keys. In the Cloudflare dashboard (lab account > **Turnstile > Add widget**): hostname
-`template.autoshed.app`, mode **Managed**. The **site key** is public: it goes into `TURNSTILE_SITE_KEY` in
+`sitslot.autoshed.app`, mode **Managed**. The **site key** is public: it goes into `TURNSTILE_SITE_KEY` in
 `env.preview.vars` in `wrangler.jsonc`, through a small PR together with the database id. The **secret key** goes
 only into `wrangler secret put` in step 6.
 
@@ -123,7 +123,7 @@ In the **Autoshed** Stripe account, switch to **test mode** (or the test sandbox
   - `charge.refunded` (a full refund revokes the purchase)
   - `charge.dispute.closed` (a lost dispute revokes the purchase)
 - Destination type: **Webhook endpoint**.
-- Endpoint URL: `https://template.autoshed.app/api/stripe/webhook`.
+- Endpoint URL: `https://sitslot.autoshed.app/api/stripe/webhook`.
 
 When it's created, open the destination and reveal its **Signing secret** (`whsec_...`). That value goes into
 `STRIPE_WEBHOOK_SECRET` in step 6, nowhere else. For a deployed environment the webhook secret always comes from
@@ -168,7 +168,7 @@ required, so nobody could confirm an account.
 4. **API Keys > Create API key**: permission **Sending access**, domain `autoshed.app`. Resend shows the key
    (`re_...`) once. It goes into `RESEND_API_KEY` in step 6, nowhere else.
 
-The preview sends as `App Template <noreply@autoshed.app>` (`EMAIL_FROM` in `wrangler.jsonc`).
+The preview sends as `Sitslot <noreply@autoshed.app>` (`EMAIL_FROM` in `wrangler.jsonc`).
 
 If verification is slow: until the domain is verified, Resend only sends from `onboarding@resend.dev`, and only to
 the Resend account owner's own address. You can still deploy and run the smoke test. Sign-up emails will fail
@@ -177,7 +177,7 @@ until the domain is verified.
 ## 6. Set the preview secrets (Zach)
 
 Wrangler asks for each value and doesn't echo it. If the Worker doesn't exist yet, Wrangler offers to create it:
-answer yes. The Worker is called `app-template-preview`.
+answer yes. The Worker is called `sitslot-preview`.
 
 `BETTER_AUTH_SECRET` is a fresh random value, generated and piped in without being shown:
 
@@ -255,8 +255,8 @@ preview on old code after a merge, Zach, 2026-12-05.) For an emergency deploy of
 `$env:DEPLOY_ANY_COMMIT = "1"` for that one command, or use a rollback (step 10).
 
 It then builds with `CLOUDFLARE_ENV=preview` and runs `wrangler deploy`. The first deploy also creates the Custom
-Domain `template.autoshed.app` (DNS record and certificate), which can take a minute or two. The output ends with
-the version id and `template.autoshed.app (custom domain)`.
+Domain `sitslot.autoshed.app` (DNS record and certificate), which can take a minute or two. The output ends with
+the version id and `sitslot.autoshed.app (custom domain)`.
 
 Every later deploy: once the repository has its Cloudflare token, CI does it on every merge (step 8a). By hand:
 pull `main`, run step 3 if `migrations/` changed (noting the bookmark first once the app holds anyone's records),
@@ -276,12 +276,12 @@ and signs that account out everywhere:
 npm.cmd run admin:create -- --env preview
 ```
 
-Then sign in at `https://template.autoshed.app/sign-in?redirectTo=%2Fadmin`.
+Then sign in at `https://sitslot.autoshed.app/sign-in?redirectTo=%2Fadmin`.
 
 ## 8. Smoke test (anyone)
 
 ```powershell
-npm.cmd run smoke -- https://template.autoshed.app
+npm.cmd run smoke -- https://sitslot.autoshed.app
 ```
 
 Read-only. It checks `/healthz` (configuration valid, D1 answering, every migration in the build applied), the
@@ -295,7 +295,7 @@ that the commit is `git rev-parse --short origin/main`.
 
 Then, with the landing-page stack on, check the landing page by hand in a browser:
 
-1. Open `https://template.autoshed.app/?utm_source=direct-note` in a private window, wait for the spam check and
+1. Open `https://sitslot.autoshed.app/?utm_source=direct-note` in a private window, wait for the spam check and
    join the waitlist with a test address and a test answer.
 2. Sign in at `/sign-in?redirectTo=%2Fadmin` (step 7a). The row is there under `direct-note`, with its answer and a
    view counted. Download the CSV once.
@@ -348,13 +348,13 @@ next green merge.
 Cloudflare offers GitHub Actions no keyless sign-in, so each app repository holds one long-lived API token, as a
 GitHub Actions secret. In the Cloudflare dashboard, open the lab account and create an **Account API token**
 (Manage Account > Account API Tokens > Create Token > Custom token), so it doesn't depend on a user. Name it
-`app-template preview deploy (GitHub Actions)` and give it exactly:
+`sitslot preview deploy (GitHub Actions)` and give it exactly:
 
-| Permission                               | Resources                     | Why                                                                                                                                                                                                                             |
-| ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Account · **Workers Scripts** · **Edit** | The lab account only          | `wrangler deploy`: upload the Worker, its cron trigger and settings, and check `secrets.required`                                                                                                                               |
-| Account · **D1** · **Edit**              | The lab account only          | `wrangler d1 migrations apply --remote`, and reading the Time Travel bookmark                                                                                                                                                   |
-| Zone · **Workers Routes** · **Edit**     | Specific zone: `autoshed.app` | `wrangler deploy` reads and updates the Worker's Custom Domain `template.autoshed.app`. Not in Cloudflare's docs for this case: a Wrangler bug report (workers-sdk #16436) shows those calls refused with Workers Scripts alone |
+| Permission                               | Resources                     | Why                                                                                                                                                                                                                            |
+| ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Account · **Workers Scripts** · **Edit** | The lab account only          | `wrangler deploy`: upload the Worker, its cron trigger and settings, and check `secrets.required`                                                                                                                              |
+| Account · **D1** · **Edit**              | The lab account only          | `wrangler d1 migrations apply --remote`, and reading the Time Travel bookmark                                                                                                                                                  |
+| Zone · **Workers Routes** · **Edit**     | Specific zone: `autoshed.app` | `wrangler deploy` reads and updates the Worker's Custom Domain `sitslot.autoshed.app`. Not in Cloudflare's docs for this case: a Wrangler bug report (workers-sdk #16436) shows those calls refused with Workers Scripts alone |
 
 Nothing else: no DNS, no user permissions, no client IP filter (GitHub's runners have no fixed addresses). The
 Custom Domain's DNS record already exists from the first deploy (step 7), which Zach runs by hand. If the first run
@@ -375,33 +375,33 @@ workflow edited on any branch, an environment secret only by jobs the environmen
 once, limited to `main`:
 
 ```powershell
-gh api -X PUT repos/gebs2180/app-template/environments/preview -F "deployment_branch_policy[protected_branches]=false" -F "deployment_branch_policy[custom_branch_policies]=true"
+gh api -X PUT repos/gebs2180/sitslot/environments/preview -F "deployment_branch_policy[protected_branches]=false" -F "deployment_branch_policy[custom_branch_policies]=true"
 ```
 
 ```powershell
-gh api -X POST repos/gebs2180/app-template/environments/preview/deployment-branch-policies -f name=main -f type=branch
+gh api -X POST repos/gebs2180/sitslot/environments/preview/deployment-branch-policies -f name=main -f type=branch
 ```
 
 Then store the token. This form asks for the value, so the token never lands in your shell history:
 
 ```powershell
-gh secret set CLOUDFLARE_API_TOKEN --env preview --repo gebs2180/app-template
+gh secret set CLOUDFLARE_API_TOKEN --env preview --repo gebs2180/sitslot
 ```
 
 Then deploy the latest `main` once, by re-running its CI run (a merge does the same):
 
 ```powershell
-gh run rerun (gh run list --repo gebs2180/app-template --workflow ci.yml --branch main --event push --limit 1 --json databaseId --jq '.[0].databaseId') --repo gebs2180/app-template
+gh run rerun (gh run list --repo gebs2180/sitslot --workflow ci.yml --branch main --event push --limit 1 --json databaseId --jq '.[0].databaseId') --repo gebs2180/sitslot
 ```
 
 ### Seeing a skipped or failed run
 
-Open https://github.com/gebs2180/app-template/actions/workflows/ci.yml?query=branch%3Amain and the run's
+Open https://github.com/gebs2180/sitslot/actions/workflows/ci.yml?query=branch%3Amain and the run's
 `deploy preview` job. A skipped deploy shows a notice saying why, at the top of the run's summary. A failed one
 names the step: read its log, and for the Worker itself the live logs (step 9). Or from PowerShell:
 
 ```powershell
-gh run list --repo gebs2180/app-template --workflow ci.yml --branch main --limit 5
+gh run list --repo gebs2180/sitslot --workflow ci.yml --branch main --limit 5
 ```
 
 - **Smoke test or `/healthz` failed after a deploy**: the new version is live. Roll back (step 10) if it's broken.
@@ -490,29 +490,29 @@ before the first builder pilot (autonomy `docs/decisions.md`, 2026-12-20).
 ## 9. Live logs (anyone signed in)
 
 ```powershell
-npx.cmd wrangler tail app-template-preview --format pretty --config wrangler.jsonc
+npx.cmd wrangler tail sitslot-preview --format pretty --config wrangler.jsonc
 ```
 
 This streams requests and the app's JSON log lines (`config.invalid`, `stripe.webhook.processed`, `email.sent`,
 and so on) until you press Ctrl+C. Logs never contain secrets, cookies or query strings. The same logs are under
-**Workers & Pages > app-template-preview > Observability** in the dashboard.
+**Workers & Pages > sitslot-preview > Observability** in the dashboard.
 
 ## 10. Roll back (Zach)
 
 List the recent deployments and versions (read-only):
 
 ```powershell
-npx.cmd wrangler deployments list --name app-template-preview --config wrangler.jsonc
+npx.cmd wrangler deployments list --name sitslot-preview --config wrangler.jsonc
 ```
 
 Go back to the previous version, or name one from the list:
 
 ```powershell
-npx.cmd wrangler rollback --name app-template-preview --message "Why you rolled back" --config wrangler.jsonc
+npx.cmd wrangler rollback --name sitslot-preview --message "Why you rolled back" --config wrangler.jsonc
 ```
 
 ```powershell
-$version = Read-Host "Version ID from the list"; npx.cmd wrangler rollback $version --name app-template-preview --message "Why you rolled back" --config wrangler.jsonc
+$version = Read-Host "Version ID from the list"; npx.cmd wrangler rollback $version --name sitslot-preview --message "Why you rolled back" --config wrangler.jsonc
 ```
 
 A rollback swaps the Worker's code and configuration only. Two things stay as they are:
@@ -532,19 +532,19 @@ until then, this folder in his home, and the last four kept. The export makes th
 while it runs, so run it when the app is quiet:
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\db-exports" | Out-Null; npx.cmd wrangler d1 export app-template-preview --remote --config wrangler.jsonc --env preview --output "$HOME\db-exports\app-template-preview-$(Get-Date -Format yyyyMMdd).sql"
+New-Item -ItemType Directory -Force "$HOME\db-exports" | Out-Null; npx.cmd wrangler d1 export sitslot-preview --remote --config wrangler.jsonc --env preview --output "$HOME\db-exports\sitslot-preview-$(Get-Date -Format yyyyMMdd).sql"
 ```
 
 Delete all but the four newest:
 
 ```powershell
-Get-ChildItem "$HOME\db-exports\app-template-preview-*.sql" | Sort-Object Name -Descending | Select-Object -Skip 4 | Remove-Item
+Get-ChildItem "$HOME\db-exports\sitslot-preview-*.sql" | Sort-Object Name -Descending | Select-Object -Skip 4 | Remove-Item
 ```
 
 ## 11. Tear down
 
 For a dead app or a throwaway copy. **Never run this in the golden template's own repository**: its preview stays
-up. Deleting is **permanent**: check that every prompt names `app-template-preview` before you confirm. A production
+up. Deleting is **permanent**: check that every prompt names `sitslot-preview` before you confirm. A production
 environment is removed the same way, with `--env production` and the `-production` names.
 
 0. **Keep the app's promises first (Zach).** Read the privacy note on the home page: the landing page promises "if
@@ -558,17 +558,17 @@ environment is removed the same way, with `--env production` and the `-productio
    hashes, so it goes outside the repository:
 
    ```powershell
-   npx.cmd wrangler d1 export app-template-preview --remote --config wrangler.jsonc --env preview --output "$HOME\app-template-preview.sql"
+   npx.cmd wrangler d1 export sitslot-preview --remote --config wrangler.jsonc --env preview --output "$HOME\sitslot-preview.sql"
    ```
 
 2. **Stop the CI deploys (Zach)**, or the next merge redeploys the Worker (step 8a). Delete the repository's
    secret, then the token itself in the Cloudflare dashboard:
 
    ```powershell
-   gh secret delete CLOUDFLARE_API_TOKEN --env preview --repo gebs2180/app-template
+   gh secret delete CLOUDFLARE_API_TOKEN --env preview --repo gebs2180/sitslot
    ```
 
-   **Delete the Worker (Zach).** Its secrets and its Custom Domain `template.autoshed.app` go with it:
+   **Delete the Worker (Zach).** Its secrets and its Custom Domain `sitslot.autoshed.app` go with it:
 
    ```powershell
    npx.cmd wrangler delete --config wrangler.jsonc --env preview
@@ -577,13 +577,13 @@ environment is removed the same way, with `--env production` and the `-productio
 3. **Delete the database (Zach)**, after the Worker that uses it:
 
    ```powershell
-   npx.cmd wrangler d1 delete app-template-preview --config wrangler.jsonc --env preview
+   npx.cmd wrangler d1 delete sitslot-preview --config wrangler.jsonc --env preview
    ```
 
    If the app turned on R2 or Queues in `wrangler.jsonc`, delete its buckets and queues too.
 
 4. **Outside Cloudflare's Workers and D1 (Zach).** In the Cloudflare dashboard, check that
-   `autoshed.app > DNS > Records` has no record left for `template.autoshed.app`. Leave the wildcard `*` record and
+   `autoshed.app > DNS > Records` has no record left for `sitslot.autoshed.app`. Leave the wildcard `*` record and
    the domain's mail records. In Stripe, delete this app's webhook destination (step 4). In Resend, delete its API
    key (step 5); the `autoshed.app` domain stays. Archive the GitHub repository if the app is gone for good.
 
@@ -591,16 +591,16 @@ environment is removed the same way, with `--env production` and the `-productio
    prints `522`:
 
    ```powershell
-   curl.exe -s -o NUL -w "%{http_code}" https://template.autoshed.app/healthz
+   curl.exe -s -o NUL -w "%{http_code}" https://sitslot.autoshed.app/healthz
    ```
 
    This fails with "This Worker does not exist on your account" (code 10007):
 
    ```powershell
-   npx.cmd wrangler deployments list --name app-template-preview --config wrangler.jsonc
+   npx.cmd wrangler deployments list --name sitslot-preview --config wrangler.jsonc
    ```
 
-   And this no longer lists `app-template-preview`:
+   And this no longer lists `sitslot-preview`:
 
    ```powershell
    npx.cmd wrangler d1 list --config wrangler.jsonc

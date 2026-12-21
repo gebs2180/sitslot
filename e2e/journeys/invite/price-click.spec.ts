@@ -44,11 +44,11 @@ test("price click: “Choose plan” says nothing is for sale, counts once, and 
   await test.step("“Join the waitlist” in the dialog takes the visitor to the form, which adds them", async () => {
     await dialog.getByRole("button", { name: "Join the waitlist" }).click();
     await expect(dialog).toHaveCount(0);
-    const form = page.getByRole("region", { name: "Join the waitlist" });
+    const form = page.getByRole("region", { name: "Join the early-access list" });
     await expect(form.getByLabel("Email"), "the email field has focus").toBeFocused();
     await form.getByLabel("Email").fill(email);
     await expect(form.getByText(TURNSTILE_PASSED), "the spam check finishes").toBeVisible();
-    await form.getByRole("button", { name: "Join the waitlist" }).click();
+    await form.getByRole("button", { name: "Join the list" }).click();
     await expect(form.getByText("You're on the list")).toBeVisible();
   });
 

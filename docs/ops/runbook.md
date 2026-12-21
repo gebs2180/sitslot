@@ -1,21 +1,21 @@
-# Operations runbook: App Template
+# Operations runbook: Sitslot
 
-What to do when **https://template.autoshed.app** breaks, when someone asks for their data, and how to practise a
+What to do when **https://sitslot.autoshed.app** breaks, when someone asks for their data, and how to practise a
 restore. Written 2026-12-15 from the lab's live-app ops review (`docs/reviews/2026-12-14-live-app-ops.md` in
 `gebs2180/autonomy`). `npm run new-app` rewrites the names and the host in this file.
 
-Every command runs in Windows PowerShell in this app's folder (`~\projects\app-template`), on an up-to-date `main`
+Every command runs in Windows PowerShell in this app's folder (`~\projects\sitslot`), on an up-to-date `main`
 (`git switch main; git pull`) with `npm.cmd ci` done and Wrangler signed in to the lab account
 ([deploy.md](../deploy.md), steps 0 and 1). Steps marked **Zach** change something live; the rest only read.
 Some sections set a PowerShell variable in one block and use it in the next: run those in the same window.
 
-| What                     | Name                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| Host                     | `https://template.autoshed.app`                                                        |
-| Worker                   | `app-template-preview`                                                                 |
-| Database                 | `app-template-preview` (binding `DB`, environment `preview`)                           |
-| Logs                     | **Workers & Pages > app-template-preview > Observability**, or `wrangler tail` (below) |
-| Mail for users' requests | `privacy@autoshed.app` (to Zach)                                                       |
+| What                     | Name                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| Host                     | `https://sitslot.autoshed.app`                                                    |
+| Worker                   | `sitslot-preview`                                                                 |
+| Database                 | `sitslot-preview` (binding `DB`, environment `preview`)                           |
+| Logs                     | **Workers & Pages > sitslot-preview > Observability**, or `wrangler tail` (below) |
+| Mail for users' requests | `privacy@autoshed.app` (to Zach)                                                  |
 
 ## When something looks wrong
 
@@ -26,25 +26,25 @@ run page has a table of every check. Sentry, the alerts, the maintenance banner 
 1. **Is it down?** Run the smoke test. It names the failing check:
 
    ```powershell
-   npm.cmd run smoke -- https://template.autoshed.app
+   npm.cmd run smoke -- https://sitslot.autoshed.app
    ```
 
 2. **What is it saying?** `/healthz` names a bad setting or a missing migration:
 
    ```powershell
-   curl.exe -s https://template.autoshed.app/healthz
+   curl.exe -s https://sitslot.autoshed.app/healthz
    ```
 
 3. **Did it start at a deploy?** The newest deployment's time against when the trouble started:
 
    ```powershell
-   npx.cmd wrangler deployments list --name app-template-preview --config wrangler.jsonc
+   npx.cmd wrangler deployments list --name sitslot-preview --config wrangler.jsonc
    ```
 
 4. **Live logs** until Ctrl+C. Each user-facing error carries the `X-Request-Id` a user can screenshot:
 
    ```powershell
-   npx.cmd wrangler tail app-template-preview --format pretty --config wrangler.jsonc
+   npx.cmd wrangler tail sitslot-preview --format pretty --config wrangler.jsonc
    ```
 
 5. **Is it Cloudflare?** https://www.cloudflarestatus.com/ (Workers and D1).
@@ -71,7 +71,7 @@ fixed.
   - **It started at a deploy:** roll back (Zach), then run the smoke test again:
 
     ```powershell
-    npx.cmd wrangler rollback --name app-template-preview --message "Down after a deploy" --config wrangler.jsonc
+    npx.cmd wrangler rollback --name sitslot-preview --message "Down after a deploy" --config wrangler.jsonc
     ```
 
     A rollback swaps code and config only: migrations and secrets stay ([deploy.md](../deploy.md), step 10).
@@ -89,13 +89,13 @@ fixed.
 - **First look:** the user's request ID and time; what changed near then (a deploy, a migration):
 
   ```powershell
-  npx.cmd wrangler deployments list --name app-template-preview --config wrangler.jsonc
+  npx.cmd wrangler deployments list --name sitslot-preview --config wrangler.jsonc
   ```
 
 - **Before touching anything**, note the current bookmark, so you can always get back to now:
 
   ```powershell
-  npx.cmd wrangler d1 time-travel info app-template-preview --config wrangler.jsonc
+  npx.cmd wrangler d1 time-travel info sitslot-preview --config wrangler.jsonc
   ```
 
 - **Likely causes:** a bug, a bad migration, or the user's own edit.
@@ -114,7 +114,7 @@ fixed.
   (delivered, bounced, complained, or not there at all). Then the Worker's side, while the user tries again:
 
   ```powershell
-  npx.cmd wrangler tail app-template-preview --format pretty --search email --config wrangler.jsonc
+  npx.cmd wrangler tail sitslot-preview --format pretty --search email --config wrangler.jsonc
   ```
 
   `email.sent` means Resend took it; `auth.email.failed` means it didn't, and the line says why.
@@ -135,11 +135,11 @@ fixed.
 
 - **You notice:** a user paid but has no access, or Stripe emails about failing deliveries.
 - **First look:** Stripe (Autoshed account, test mode) > **Developers > Webhooks >** this app's destination
-  (`https://template.autoshed.app/api/stripe/webhook`) **> Event deliveries**: the failing events and the status the
+  (`https://sitslot.autoshed.app/api/stripe/webhook`) **> Event deliveries**: the failing events and the status the
   app answered. Then the Worker's side:
 
   ```powershell
-  npx.cmd wrangler tail app-template-preview --format pretty --search stripe --config wrangler.jsonc
+  npx.cmd wrangler tail sitslot-preview --format pretty --search stripe --config wrangler.jsonc
   ```
 
 - **Likely causes:**
@@ -158,7 +158,7 @@ fixed.
   rejected); Resend > **Emails** (volume, bounces, complaints); the logs for `waitlist.rate_limited`,
   `turnstile.rejected` and `waitlist.honeypot`.
 - **Likely cause:** a script posting the public form.
-- **Fix (Zach):** switch the form off at once in the dashboard: **Workers & Pages > app-template-preview > Settings >
+- **Fix (Zach):** switch the form off at once in the dashboard: **Workers & Pages > sitslot-preview > Settings >
   Variables and Secrets**, set `WAITLIST_ENABLED` to `false` (or `ACCESS_MODE` to `closed` for sign-up), and **Deploy**. The
   next `npm.cmd run deploy:preview` puts back what `wrangler.jsonc` says, so ask a session for a PR that sets the
   same value there, or that tightens the limits instead. Delete the junk rows from `/admin`. Then check Resend's
@@ -176,19 +176,19 @@ database.
    addresses and password hashes; the export blocks the database for a moment while it runs):
 
    ```powershell
-   npx.cmd wrangler d1 time-travel info app-template-preview --config wrangler.jsonc
+   npx.cmd wrangler d1 time-travel info sitslot-preview --config wrangler.jsonc
    ```
 
    ```powershell
-   New-Item -ItemType Directory -Force "$HOME\db-exports" | Out-Null; npx.cmd wrangler d1 export app-template-preview --remote --config wrangler.jsonc --env preview --output "$HOME\db-exports\app-template-preview-$(Get-Date -Format yyyyMMdd-HHmm).sql"
+   New-Item -ItemType Directory -Force "$HOME\db-exports" | Out-Null; npx.cmd wrangler d1 export sitslot-preview --remote --config wrangler.jsonc --env preview --output "$HOME\db-exports\sitslot-preview-$(Get-Date -Format yyyyMMdd-HHmm).sql"
    ```
 
 2. Pick the minute to go back to, in UTC, and restore (**Zach**). Wrangler names the database and asks before it
-   overwrites anything: answer `y` only if the name is `app-template-preview`. Write down the "previous bookmark" it
+   overwrites anything: answer `y` only if the name is `sitslot-preview`. Write down the "previous bookmark" it
    prints: restoring to that undoes this restore.
 
    ```powershell
-   $when = Read-Host "Restore to (UTC, like 2026-12-18T21:00:00Z)"; npx.cmd wrangler d1 time-travel restore app-template-preview --timestamp $when --config wrangler.jsonc
+   $when = Read-Host "Restore to (UTC, like 2026-12-18T21:00:00Z)"; npx.cmd wrangler d1 time-travel restore sitslot-preview --timestamp $when --config wrangler.jsonc
    ```
 
 3. Run the smoke test, then check the data the user reported.
@@ -200,7 +200,7 @@ shouldn't be the first restore. It needs about 30 minutes. **In an app made from
 the drill is run in the golden template's own repository (whose preview holds no real data), and an app uses
 [Restore](#restore-after-a-bad-change) for real.
 
-In one PowerShell window, in `~\projects\app-template`, on an up-to-date `main` with `npm.cmd ci` done. The
+In one PowerShell window, in `~\projects\sitslot`, on an up-to-date `main` with `npm.cmd ci` done. The
 throwaway row is a note on the dashboard: the `note` table exists in every version of the template, so the drill
 doesn't depend on which version the preview runs.
 
@@ -210,7 +210,7 @@ doesn't depend on which version the preview runs.
    npx.cmd wrangler whoami
    ```
 
-2. Sign in at https://template.autoshed.app/sign-in?redirectTo=%2Fdashboard with the account you made when testing
+2. Sign in at https://sitslot.autoshed.app/sign-in?redirectTo=%2Fdashboard with the account you made when testing
    the preview. If you don't have its password, set one first (it asks for your address and a password of at least
    15 characters; this is a write, done before the bookmark so the restore keeps it):
 
@@ -223,38 +223,38 @@ doesn't depend on which version the preview runs.
    stop:
 
    ```powershell
-   $drillStart = Get-Date; $bookmark = (npx.cmd wrangler d1 time-travel info app-template-preview --json --config wrangler.jsonc | Out-String | ConvertFrom-Json).bookmark; Set-Content -Path "$HOME\restore-drill-bookmark.txt" -Value $bookmark; $bookmark
+   $drillStart = Get-Date; $bookmark = (npx.cmd wrangler d1 time-travel info sitslot-preview --json --config wrangler.jsonc | Out-String | ConvertFrom-Json).bookmark; Set-Content -Path "$HOME\restore-drill-bookmark.txt" -Value $bookmark; $bookmark
    ```
 
 4. Add the throwaway row through the live page: on the dashboard, add a note that says `restore drill`.
 5. Confirm the row is there (read-only). It should list one row:
 
    ```powershell
-   npx.cmd wrangler d1 execute app-template-preview --remote --config wrangler.jsonc --env preview --command "SELECT body, created_at FROM note WHERE body = 'restore drill'"
+   npx.cmd wrangler d1 execute sitslot-preview --remote --config wrangler.jsonc --env preview --command "SELECT body, created_at FROM note WHERE body = 'restore drill'"
    ```
 
-6. Restore to the bookmark (**Zach**). Answer `y` only if Wrangler names `app-template-preview`. It prints a
+6. Restore to the bookmark (**Zach**). Answer `y` only if Wrangler names `sitslot-preview`. It prints a
    "previous bookmark": restoring to that would bring the note back.
 
    ```powershell
-   npx.cmd wrangler d1 time-travel restore app-template-preview --bookmark $bookmark --config wrangler.jsonc
+   npx.cmd wrangler d1 time-travel restore sitslot-preview --bookmark $bookmark --config wrangler.jsonc
    ```
 
 7. Confirm the row is gone (it should list no rows), reload the dashboard (the note is gone there too), then run the
    smoke test (every check should pass):
 
    ```powershell
-   npx.cmd wrangler d1 execute app-template-preview --remote --config wrangler.jsonc --env preview --command "SELECT body, created_at FROM note WHERE body = 'restore drill'"
+   npx.cmd wrangler d1 execute sitslot-preview --remote --config wrangler.jsonc --env preview --command "SELECT body, created_at FROM note WHERE body = 'restore drill'"
    ```
 
    ```powershell
-   npm.cmd run smoke -- https://template.autoshed.app
+   npm.cmd run smoke -- https://sitslot.autoshed.app
    ```
 
 8. Stop the clock and tidy up:
 
    ```powershell
-   "Restore drill on app-template-preview: $(Get-Date -Format 'yyyy-MM-dd HH:mm'), $([math]::Round(((Get-Date) - $drillStart).TotalMinutes)) minutes"; Remove-Item "$HOME\restore-drill-bookmark.txt"
+   "Restore drill on sitslot-preview: $(Get-Date -Format 'yyyy-MM-dd HH:mm'), $([math]::Round(((Get-Date) - $drillStart).TotalMinutes)) minutes"; Remove-Item "$HOME\restore-drill-bookmark.txt"
    ```
 
 9. Send that line to the lab's main session: a session adds it under "Gate 0" in `docs/plan.md` in `autonomy`. If a
@@ -289,7 +289,7 @@ and browser they signed in from), their notes, their purchases (no card data: St
 waitlist row. Password hashes are left out. This writes one JSON file outside the repository:
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\data-requests" | Out-Null; $out = "$HOME\data-requests\app-template-export-$(Get-Date -Format yyyyMMdd-HHmm).json"; npx.cmd wrangler d1 execute app-template-preview --remote --config wrangler.jsonc --env preview --json --command "SELECT id, name, email, email_verified, created_at, updated_at FROM user WHERE email = '$q'; SELECT s.created_at, s.updated_at, s.expires_at, s.ip_address, s.user_agent FROM session s JOIN user u ON u.id = s.user_id WHERE u.email = '$q'; SELECT n.body, n.created_at, n.updated_at FROM note n JOIN user u ON u.id = n.user_id WHERE u.email = '$q'; SELECT p.product_id, p.amount_total, p.currency, p.status, p.created_at FROM purchase p JOIN user u ON u.id = p.user_id WHERE u.email = '$q'; SELECT email, name, answer, utm_source, created_at FROM waitlist WHERE email = '$q'" | Out-File -Encoding utf8 $out; $out
+New-Item -ItemType Directory -Force "$HOME\data-requests" | Out-Null; $out = "$HOME\data-requests\sitslot-export-$(Get-Date -Format yyyyMMdd-HHmm).json"; npx.cmd wrangler d1 execute sitslot-preview --remote --config wrangler.jsonc --env preview --json --command "SELECT id, name, email, email_verified, created_at, updated_at FROM user WHERE email = '$q'; SELECT s.created_at, s.updated_at, s.expires_at, s.ip_address, s.user_agent FROM session s JOIN user u ON u.id = s.user_id WHERE u.email = '$q'; SELECT n.body, n.created_at, n.updated_at FROM note n JOIN user u ON u.id = n.user_id WHERE u.email = '$q'; SELECT p.product_id, p.amount_total, p.currency, p.status, p.created_at FROM purchase p JOIN user u ON u.id = p.user_id WHERE u.email = '$q'; SELECT email, name, answer, utm_source, created_at FROM waitlist WHERE email = '$q'" | Out-File -Encoding utf8 $out; $out
 ```
 
 Times are milliseconds since 1970 (UTC). Read the file once, attach it to saved reply 3, then delete it:
@@ -303,20 +303,20 @@ Remove-Item $out
 1. Note the bookmark, so a mistake can be undone (it goes in the log):
 
    ```powershell
-   npx.cmd wrangler d1 time-travel info app-template-preview --config wrangler.jsonc
+   npx.cmd wrangler d1 time-travel info sitslot-preview --config wrangler.jsonc
    ```
 
 2. See what will go (read-only). Each count should be what you expect; if all are 0, the address isn't in the app:
 
    ```powershell
-   npx.cmd wrangler d1 execute app-template-preview --remote --config wrangler.jsonc --env preview --command "SELECT (SELECT count(*) FROM user WHERE email = '$q') AS accounts, (SELECT count(*) FROM note WHERE user_id IN (SELECT id FROM user WHERE email = '$q')) AS notes, (SELECT count(*) FROM purchase WHERE user_id IN (SELECT id FROM user WHERE email = '$q')) AS purchases, (SELECT count(*) FROM waitlist WHERE email = '$q') AS waitlist_rows"
+   npx.cmd wrangler d1 execute sitslot-preview --remote --config wrangler.jsonc --env preview --command "SELECT (SELECT count(*) FROM user WHERE email = '$q') AS accounts, (SELECT count(*) FROM note WHERE user_id IN (SELECT id FROM user WHERE email = '$q')) AS notes, (SELECT count(*) FROM purchase WHERE user_id IN (SELECT id FROM user WHERE email = '$q')) AS purchases, (SELECT count(*) FROM waitlist WHERE email = '$q') AS waitlist_rows"
    ```
 
 3. Delete (**Zach**). Purchases stay, with the link to the person removed: they hold no name or email, and Stripe
    keeps the payment record it needs for tax and refunds.
 
    ```powershell
-   npx.cmd wrangler d1 execute app-template-preview --remote --config wrangler.jsonc --env preview --command "DELETE FROM verification WHERE identifier = '$q' OR value IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM session WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM account WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM note WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); UPDATE purchase SET user_id = NULL WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM user WHERE email = '$q'; DELETE FROM waitlist WHERE email = '$q'"
+   npx.cmd wrangler d1 execute sitslot-preview --remote --config wrangler.jsonc --env preview --command "DELETE FROM verification WHERE identifier = '$q' OR value IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM session WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM account WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM note WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); UPDATE purchase SET user_id = NULL WHERE user_id IN (SELECT id FROM user WHERE email = '$q'); DELETE FROM user WHERE email = '$q'; DELETE FROM waitlist WHERE email = '$q'"
    ```
 
 4. Run step 2 again: every count should be 0.

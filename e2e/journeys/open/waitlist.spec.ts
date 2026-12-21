@@ -18,12 +18,12 @@ test("waitlist: joining shows “You're on the list”, and the owner sees the e
 
   await test.step("the form accepts an email, a name and an answer", async () => {
     await page.goto("/");
-    const form = page.getByRole("region", { name: "Join the waitlist" });
+    const form = page.getByRole("region", { name: "Join the early-access list" });
     await form.getByLabel("Email").fill(entry.email);
-    await form.getByLabel("Name (optional)").fill(entry.name);
-    await form.getByLabel(/^What do you use today/).fill(entry.answer);
+    await form.getByLabel("Business name (optional)").fill(entry.name);
+    await form.getByLabel(/^When you're full for a holiday/).fill(entry.answer);
     await expect(form.getByText(TURNSTILE_PASSED), "the spam check finishes").toBeVisible();
-    await form.getByRole("button", { name: "Join the waitlist" }).click();
+    await form.getByRole("button", { name: "Join the list" }).click();
     await expect(form.getByText("You're on the list")).toBeVisible();
   });
 
@@ -41,10 +41,18 @@ test("waitlist: joining shows “You're on the list”, and the owner sees the e
     const { filename, text } = await download(page, "Download CSV");
     expect(filename).toBe("waitlist.csv");
     const rows = csvRows(text);
-    expect(rows[0], "the CSV's header").toEqual(["joined_at_utc", "email", "name", "answer", "source"]);
+    expect(rows[0], "the CSV's header").toEqual([
+      "joined_at_utc",
+      "email",
+      "name",
+      "answer",
+      "source",
+      "city",
+      "booking_tool",
+    ]);
     const mine = rows.filter((cells) => cells[1] === entry.email);
     expect(mine, "one CSV row for the address").toHaveLength(1);
-    expect(mine[0]?.slice(1)).toEqual([entry.email, entry.name, entry.answer, "none"]);
+    expect(mine[0]?.slice(1)).toEqual([entry.email, entry.name, entry.answer, "none", "", ""]);
   });
 });
 
@@ -52,10 +60,10 @@ test("waitlist: an address that isn't one is refused and nothing is added", asyn
   const bad = `nodomain-${randomUUID().slice(0, 12)}@nodomain`;
 
   await page.goto("/");
-  const form = page.getByRole("region", { name: "Join the waitlist" });
+  const form = page.getByRole("region", { name: "Join the early-access list" });
   await form.getByLabel("Email").fill(bad);
   await expect(form.getByText(TURNSTILE_PASSED)).toBeVisible();
-  await form.getByRole("button", { name: "Join the waitlist" }).click();
+  await form.getByRole("button", { name: "Join the list" }).click();
   await expect(form.getByText("Couldn't add you yet")).toBeVisible();
   await expect(form.getByText("Enter your email address, like you@example.com.")).toBeVisible();
   await expect(form.getByLabel("Email"), "the form keeps what was typed").toHaveValue(bad);

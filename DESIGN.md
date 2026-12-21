@@ -1,43 +1,43 @@
 ---
 version: alpha
-name: App Template
+name: Sitslot
 description: >-
-  Calm, legible and trustworthy. Warm neutral surfaces, one blue accent, a typeface built for legibility, and
-  plain-spoken copy. A neutral starting point that each app replaces with its own identity.
+  Calm, legible and trustworthy. Warm neutral surfaces, one deep green accent, a typeface built for legibility, and
+  plain-spoken copy for pet sitters.
 colors:
   background: "oklch(0.985 0.004 85)"
   foreground: "oklch(0.21 0.012 85)"
   card: "oklch(1 0 0)"
   card-foreground: "oklch(0.21 0.012 85)"
-  primary: "oklch(0.42 0.14 262)"
+  primary: "oklch(0.42 0.08 160)"
   primary-foreground: "oklch(0.985 0.004 85)"
   secondary: "oklch(0.94 0.008 85)"
   secondary-foreground: "oklch(0.25 0.012 85)"
   muted: "oklch(0.95 0.006 85)"
   muted-foreground: "oklch(0.45 0.012 85)"
-  accent: "oklch(0.94 0.02 262)"
-  accent-foreground: "oklch(0.32 0.1 262)"
+  accent: "oklch(0.94 0.025 160)"
+  accent-foreground: "oklch(0.32 0.06 160)"
   destructive: "oklch(0.52 0.19 27)"
   border: "oklch(0.89 0.008 85)"
   input: "oklch(0.6 0.012 85)"
-  ring: "oklch(0.42 0.14 262)"
+  ring: "oklch(0.42 0.08 160)"
   dark:
     background: "oklch(0.18 0.008 85)"
     foreground: "oklch(0.95 0.006 85)"
     card: "oklch(0.22 0.008 85)"
     card-foreground: "oklch(0.95 0.006 85)"
-    primary: "oklch(0.78 0.11 262)"
-    primary-foreground: "oklch(0.2 0.03 262)"
+    primary: "oklch(0.8 0.09 160)"
+    primary-foreground: "oklch(0.2 0.03 160)"
     secondary: "oklch(0.28 0.008 85)"
     secondary-foreground: "oklch(0.95 0.006 85)"
     muted: "oklch(0.27 0.008 85)"
     muted-foreground: "oklch(0.75 0.01 85)"
-    accent: "oklch(0.3 0.04 262)"
-    accent-foreground: "oklch(0.95 0.01 262)"
+    accent: "oklch(0.3 0.035 160)"
+    accent-foreground: "oklch(0.95 0.01 160)"
     destructive: "oklch(0.72 0.16 25)"
     border: "oklch(0.32 0.008 85)"
     input: "oklch(0.56 0.01 85)"
-    ring: "oklch(0.78 0.11 262)"
+    ring: "oklch(0.8 0.09 160)"
 typography:
   display:
     fontFamily: Atkinson Hyperlegible Next
@@ -167,7 +167,7 @@ components:
     typography: "{typography.label}"
 ---
 
-# App Template design system
+# Sitslot design system
 
 The visual system every app starts from. Tokens live in the front matter above and in `app/app.css`; the two must
 match (`test/node/design-tokens.test.ts` checks the values and their contrast). Components come from shadcn/ui
@@ -176,10 +176,11 @@ match (`test/node/design-tokens.test.ts` checks the values and their contrast). 
 ## Overview
 
 Calm, legible and trustworthy: an app people use to get something done, not a marketing site. Warm neutral surfaces
-carry the content; one blue accent marks what can be acted on. Pages are quiet so the user's own data stands out.
+carry the content; one deep green accent marks what can be acted on. Pages are quiet so the user's own data stands out.
 
-This template's identity is deliberately plain. Each new app gives itself its own (name, accent color, voice) by
-editing this file and `app/app.css` together, for example with Impeccable's `document` command.
+Sitslot is for in-home pet sitters, most of them working alone, reading on a phone between visits. The voice is plain
+and practical, in their own words: "visits", "regulars", "cancelled slot", "booking tool". Say what happens and who
+decides (the sitter). Never sound like a finished product while it isn't one: anything planned says "not built yet".
 
 ## Colors
 
@@ -188,7 +189,7 @@ toggle. Names match the CSS variables in `app/app.css` (`primary` is `--primary`
 them (`bg-primary`, `text-muted-foreground`).
 
 - **Neutrals** (`background`, `foreground`, `card`, `muted`, `border`): warm grays (hue 85), never pure black.
-- **Primary** (blue, hue 262): primary buttons, links, the focus ring and the selected state. Only one primary
+- **Primary** (deep green, hue 160): primary buttons, links, the focus ring and the selected state. Only one primary
   action per view.
 - **Accent**: a pale tint of the primary for hover and selected backgrounds.
 - **Destructive** (red, hue 27): errors and destructive actions, always with an icon or words, never color alone.
@@ -248,7 +249,8 @@ Write like a helpful person, not a system.
 - Sentence case everywhere. No exclamation marks, no jokes in errors, no "Oops".
 - Say when something will happen: "The link expires in 1 hour."
 - Don't use other companies' trademarks, characters, logos or artwork in copy or images. In particular, no Pokémon
-  names, logos or card art without Zach's written legal OK.
+  names, logos or card art without Zach's written legal OK. The booking tools sitters already use may be named in
+  plain words, with no logo and no claimed link (Zach's decision, in the test's plan).
 
 ## Components
 

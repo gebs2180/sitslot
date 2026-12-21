@@ -47,12 +47,28 @@ export function listWaitlist(db: Database, limit?: number) {
   return limit === undefined ? query : query.limit(limit);
 }
 
-export const WAITLIST_CSV_HEADER = ["joined_at_utc", "email", "name", "answer", "source"] as const;
+export const WAITLIST_CSV_HEADER = [
+  "joined_at_utc",
+  "email",
+  "name",
+  "answer",
+  "source",
+  "city",
+  "booking_tool",
+] as const;
 
 export function waitlistCsv(rows: Awaited<ReturnType<typeof listWaitlist>>): string {
   const lines = [
     WAITLIST_CSV_HEADER,
-    ...rows.map((row) => [row.createdAt.toISOString(), row.email, row.name ?? "", row.answer ?? "", row.utmSource]),
+    ...rows.map((row) => [
+      row.createdAt.toISOString(),
+      row.email,
+      row.name ?? "",
+      row.answer ?? "",
+      row.utmSource,
+      row.city ?? "",
+      row.bookingTool ?? "",
+    ]),
   ];
   return toCsv(lines);
 }
