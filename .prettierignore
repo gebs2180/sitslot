@@ -1,0 +1,12 @@
+# Generated or vendored files
+build/
+coverage/
+.e2e/
+.react-router/
+.wrangler/
+worker-configuration.d.ts
+package-lock.json
+migrations/meta/
+app/db/auth-schema.ts
+reports/
+.stryker-tmp/
