@@ -124,7 +124,7 @@
         // The disclosed price click ("" is off; e.g. "Solo:19,Crew:49"). Needs CHECKOUT_ENABLED "false".
         "PRICE_CLICK_PLANS": "",
         // The Turnstile widget's site key (public, not a secret). Empty only when TURNSTILE_SECRET_KEY is empty too.
-        "TURNSTILE_SITE_KEY": "",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAG7notP3bAv9Mqdi",
         // Reply-To on the app's email and the contact address in the page footer ("" turns both off).
         "SUPPORT_EMAIL": "support@autoshed.app",
         // One warning a day to ADMIN_EMAILS when this app has sent this many emails since midnight UTC.
@@ -147,7 +147,7 @@
           "binding": "DB",
           "database_name": "sitslot-preview",
           // From `npx wrangler d1 create sitslot-preview`.
-          "database_id": "REPLACE_WITH_PREVIEW_DATABASE_ID",
+          "database_id": "40e2d63e-4775-47e5-9726-52d80f40e839",
           "migrations_dir": "migrations",
         },
       ],
