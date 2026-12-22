@@ -183,8 +183,8 @@ describe("the page", () => {
 
   it("says the approved copy, in order", () => {
     const inOrder = [
-      "Your holiday waitlist: regulars first, cancellations offered in order, automatically.",
-      "For pet sitters: when you're full for Christmas, every cancellation turns into texts and callbacks. Sitslot keeps one list for each holiday and offers a freed slot to the right client, in your order, while you work.",
+      "Your holiday waitlist: regulars first, cancellations offered in order.",
+      "For pet sitters: when you're full for Christmas, every cancellation turns into texts and callbacks. Sitslot will keep one list for each holiday and email a freed slot to the right client, in your order, while you work.",
       "Not built yet. Join the early list to shape it.",
       "How it will work",
       "Set your limit.",
@@ -192,9 +192,9 @@ describe("the page", () => {
       "Requests line up in your order.",
       "Regulars first, then by when they asked. You can move anyone by hand. You approve every booking; nothing is booked until you say yes.",
       "A cancellation offers itself.",
-      "When a slot frees, the next client gets an email offer. If they don't answer in time, it goes to the next one.",
+      "When a slot frees, the next client gets an email offer. If they say yes, you approve the booking. If they don't answer in time, it goes to the next one.",
       "Works beside your booking tool",
-      "eep using Time To Pet, Precise Petcare or whatever you use now. Sitslot holds the holiday list; you enter the confirmed booking in your own tool as you do today.",
+      "eep using Time To Pet, Precise Petcare or whatever you use now. Sitslot will hold the holiday list; you enter the confirmed booking in your own tool as you do today.",
       "Planned price",
       "$8 a month for your business. Nothing to pay now.",
       "Join the early-access list",
@@ -213,6 +213,14 @@ describe("the page", () => {
       expect(at, `"${sentence}" comes next`).toBeGreaterThanOrEqual(0);
       from = at + sentence.length;
     }
+  });
+
+  it("never says the app exists or that it will", () => {
+    expect(text).not.toMatch(/automatically/i);
+    expect(text).toContain("to tell you if and when Sitslot is ready");
+    expect(textOf(render({ joined: true }))).toContain(
+      "Thank you. Sitslot isn't built yet. If it gets built, we'll email you when it's ready.",
+    );
   });
 
   it("labels the mockup as a mockup", () => {
@@ -245,7 +253,20 @@ describe("the page", () => {
       BETTER_AUTH_SECRET: "a".repeat(43),
     });
     const loaderData = loader(routeArgs(get("/"), createAppContext(env).context));
-    expect(JSON.stringify(meta({ loaderData } as never))).not.toContain("noindex");
+    const tags = meta({ loaderData } as never);
+    expect(JSON.stringify(tags)).not.toContain("noindex");
+    // What a link to the page shows when it is pasted into a message.
+    const description = "A planned holiday waitlist for pet sitters: cancelled visits offered in order. Not built yet.";
+    expect(tags).toEqual(
+      expect.arrayContaining([
+        { name: "description", content: description },
+        { property: "og:title", content: "Sitslot: a holiday waitlist for pet sitters" },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: "Sitslot" },
+        { name: "twitter:card", content: "summary" },
+      ]),
+    );
   });
 });
 

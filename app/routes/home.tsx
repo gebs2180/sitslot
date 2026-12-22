@@ -37,7 +37,7 @@ const STEPS = [
   },
   {
     title: "A cancellation offers itself.",
-    body: "When a slot frees, the next client gets an email offer. If they don't answer in time, it goes to the next one.",
+    body: "When a slot frees, the next client gets an email offer. If they say yes, you approve the booking. If they don't answer in time, it goes to the next one.",
   },
 ];
 
@@ -45,6 +45,13 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [
     { title: site.name },
     { name: "description", content: site.description },
+    // What a link to the page shows when it is pasted into a message. No og:url: some apps would swap the pasted link
+    // for it and drop `?utm_source=`.
+    { property: "og:title", content: `${site.name}: a holiday waitlist for pet sitters` },
+    { property: "og:description", content: site.description },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: site.name },
+    { name: "twitter:card", content: "summary" },
     // Search engines may list the deployed page (it is the whole site), never a local copy.
     ...(loaderData?.indexable ? [] : [{ name: "robots", content: "noindex" }]),
   ];
@@ -79,12 +86,12 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
     <div className="flex flex-col gap-12 py-10 sm:py-16">
       <section className="flex flex-col items-start gap-6" aria-labelledby="home-heading">
         <h1 id="home-heading" className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Your holiday waitlist: regulars first, cancellations offered in order, automatically.
+          Your holiday waitlist: regulars first, cancellations offered in order.
         </h1>
         <p className="max-w-xl text-lg text-muted-foreground">
           For pet sitters: when you&apos;re full for Christmas, every cancellation turns into texts and callbacks.
-          Sitslot keeps one list for each holiday and offers a freed slot to the right client, in your order, while you
-          work.
+          Sitslot will keep one list for each holiday and email a freed slot to the right client, in your order, while
+          you work.
         </p>
         <Badge variant="secondary" className="h-auto rounded-sm py-1 text-sm whitespace-normal">
           Not built yet. Join the early list to shape it.
@@ -140,8 +147,8 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
           Works beside your booking tool
         </h2>
         <p>
-          Keep using Time To Pet, Precise Petcare or whatever you use now. Sitslot holds the holiday list; you enter the
-          confirmed booking in your own tool as you do today.
+          Keep using Time To Pet, Precise Petcare or whatever you use now. Sitslot will hold the holiday list; you enter
+          the confirmed booking in your own tool as you do today.
         </p>
       </section>
 
@@ -167,7 +174,8 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
             </h2>
             {actionData?.joined ? (
               <FormAlert tone="success" title="You're on the list">
-                Thank you. We&apos;ll email you when {site.name} is ready.
+                Thank you. {site.name} isn&apos;t built yet. If it gets built, we&apos;ll email you when it&apos;s
+                ready.
               </FormAlert>
             ) : (
               <WaitlistForm waitlist={waitlist} actionData={actionData} />
@@ -293,8 +301,8 @@ function PrivacyNote({ priceClick }: { priceClick: boolean }) {
       <div className="flex flex-col gap-3 text-sm text-muted-foreground">
         <p>
           We store your business email and the answers you give here, with the date and which link brought you, to tell
-          you when {site.name} is ready and to learn how sitters handle holiday bookings. No tracking pixels, and we
-          never share it. Ask us to delete it any time at{" "}
+          you if and when {site.name} is ready and to learn how sitters handle holiday bookings. No tracking pixels, and
+          we never share it. Ask us to delete it any time at{" "}
           <a className="font-medium text-primary underline underline-offset-4" href={`mailto:${PRIVACY_EMAIL}`}>
             {PRIVACY_EMAIL}
           </a>
