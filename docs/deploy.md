@@ -295,10 +295,11 @@ that the commit is `git rev-parse --short origin/main`.
 
 Then, with the landing-page stack on, check the landing page by hand in a browser:
 
-1. Open `https://sitslot.autoshed.app/?utm_source=direct-note` in a private window, wait for the spam check and
-   join the waitlist with a test address and a test answer.
-2. Sign in at `/sign-in?redirectTo=%2Fadmin` (step 7a). The row is there under `direct-note`, with its answer and a
-   view counted. Download the CSV once.
+1. Open `https://sitslot.autoshed.app/?utm_source=test` in a private window, wait for the spam check and join the
+   waitlist with a test address and a test answer. Never test with a real channel's link, like `direct-note`: page
+   views can't be taken back out of its count.
+2. Sign in at `/sign-in?redirectTo=%2Fadmin` (step 7a). The row is there under `other`, with its answer and a view
+   counted. Download the CSV once.
 3. Delete the test row. With `ACCESS_MODE` `"closed"`, check that `/sign-up` answers "Page not found".
 
 With `ACCESS_MODE` `"invite"`: in `/admin`, make an invite link (1 use, 1 day), open it in a private window and sign
