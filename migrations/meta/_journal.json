@@ -50,6 +50,13 @@
       "when": 1797828255494,
       "tag": "0006_add_price_click",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797889469314,
+      "tag": "0007_add_waitlist_city_booking_tool",
+      "breakpoints": true
     }
   ]
 }

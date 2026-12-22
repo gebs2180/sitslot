@@ -118,6 +118,8 @@ describe("admin access", () => {
       id: "i",
       email: "a@b.test",
       name: null,
+      city: null,
+      bookingTool: null,
       answer: '-spreadsheet\nper "person"',
       utmSource: "direct-note",
       createdAt: new Date(0),
@@ -130,6 +132,8 @@ describe("admin access", () => {
       id: "i",
       email: "a@b.test",
       name: value,
+      city: null,
+      bookingTool: null,
       answer: null,
       utmSource: "ads",
       createdAt: new Date(0),
@@ -168,7 +172,7 @@ describe("the CSV file", () => {
   });
 
   it("has one column per stored field", () => {
-    expect(waitlistCsv([]).trim()).toBe('"joined_at_utc","email","name","answer","source"');
+    expect(waitlistCsv([]).trim()).toBe('"joined_at_utc","email","name","answer","source","city","booking_tool"');
   });
 
   it("writes empty cells for fields left blank", () => {
@@ -176,10 +180,14 @@ describe("the CSV file", () => {
       id: "i",
       email: "blank@example.test",
       name: null,
+      city: null,
+      bookingTool: null,
       answer: null,
       utmSource: "none",
       createdAt: new Date(0),
     };
-    expect(waitlistCsv([row]).split("\r\n")[1]).toBe('"1970-01-01T00:00:00.000Z","blank@example.test","","","none"');
+    expect(waitlistCsv([row]).split("\r\n")[1]).toBe(
+      '"1970-01-01T00:00:00.000Z","blank@example.test","","","none","",""',
+    );
   });
 });

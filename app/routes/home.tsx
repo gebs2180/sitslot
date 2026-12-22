@@ -1,33 +1,51 @@
 /**
- * The home page. With the landing-page stack on (WAITLIST_ENABLED), it is a landing page with a waitlist form and
- * the privacy note that goes with it; with it off, a plain welcome with sign-up and sign-in. With PRICE_CLICK_PLANS set
- * too, plan cards with "Choose plan" sit above the waitlist (app/components/price-click.tsx). Replace the copy marked
- * "Template copy" with the app's own before the page goes out.
+ * The home page: Sitslot's waitlist page, a demand test for an app that isn't built. Its copy is approved word for word
+ * in the test's plan (autonomy repo): change it there first. With PRICE_CLICK_PLANS set, plan cards sit above the form
+ * (app/components/price-click.tsx); Sitslot leaves it off and states the planned price as text.
  */
 import { data, Form, Link, useNavigation, useRouteLoaderData } from "react-router";
 
 import { FormAlert } from "~/components/form-alert";
+import { HolidayMockup } from "~/components/holiday-mockup";
 import { PlanCards } from "~/components/price-click";
 import { Turnstile } from "~/components/turnstile";
 import { WhoRunsThis } from "~/components/who-runs-this";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select";
 import { Textarea } from "~/components/ui/textarea";
 import { getApp } from "~/lib/app-context.server";
 import { site } from "~/lib/site";
 import { trafficSource } from "~/lib/traffic";
-import { HONEYPOT_FIELD, PRIVACY_EMAIL, WAITLIST_LIMITS, WAITLIST_QUESTION } from "~/lib/waitlist";
+import { BOOKING_TOOLS, HONEYPOT_FIELD, PRIVACY_EMAIL, WAITLIST_LIMITS, WAITLIST_QUESTION } from "~/lib/waitlist";
 import { joinWaitlist } from "~/lib/waitlist.server";
 
 import type { loader as rootLoader } from "../root";
 import type { Route } from "./+types/home";
 
+const STEPS = [
+  {
+    title: "Set your limit.",
+    body: "Say how many visits you can take each day over a holiday. Share one request page with your clients; they see which days are open and which are full.",
+  },
+  {
+    title: "Requests line up in your order.",
+    body: "Regulars first, then by when they asked. You can move anyone by hand. You approve every booking; nothing is booked until you say yes.",
+  },
+  {
+    title: "A cancellation offers itself.",
+    body: "When a slot frees, the next client gets an email offer. If they don't answer in time, it goes to the next one.",
+  },
+];
+
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
     { title: site.name },
     { name: "description", content: site.description },
-    // Only the launched site belongs in search results.
+    // Search engines may list the deployed page (it is the whole site), never a local copy.
     ...(loaderData?.indexable ? [] : [{ name: "robots", content: "noindex" }]),
   ];
 }
@@ -42,7 +60,7 @@ export function loader({ request, context }: Route.LoaderArgs) {
         ...(config.priceClick ? { plans: config.priceClick.plans } : {}),
       }
     : null;
-  return { waitlist, indexable: config.appEnv === "production" };
+  return { waitlist, indexable: config.appEnv !== "local" };
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -61,9 +79,16 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
     <div className="flex flex-col gap-12 py-10 sm:py-16">
       <section className="flex flex-col items-start gap-6" aria-labelledby="home-heading">
         <h1 id="home-heading" className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          {site.name}
+          Your holiday waitlist: regulars first, cancellations offered in order, automatically.
         </h1>
-        <p className="max-w-xl text-lg text-muted-foreground">{site.description}</p>
+        <p className="max-w-xl text-lg text-muted-foreground">
+          For pet sitters: when you&apos;re full for Christmas, every cancellation turns into texts and callbacks.
+          Sitslot keeps one list for each holiday and offers a freed slot to the right client, in your order, while you
+          work.
+        </p>
+        <Badge variant="secondary" className="h-auto rounded-sm py-1 text-sm whitespace-normal">
+          Not built yet. Join the early list to shape it.
+        </Badge>
         <div className="flex flex-wrap gap-3">
           {signedIn ? (
             <Button asChild size="lg">
@@ -81,10 +106,52 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
           ) : null}
           {waitlist && !signedIn ? (
             <Button asChild size="lg" variant={publicSignup ? "ghost" : "default"}>
-              <a href="#waitlist">Join the waitlist</a>
+              <a href="#waitlist">Join the list</a>
             </Button>
           ) : null}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-5" aria-labelledby="how-heading">
+        <h2 id="how-heading" className="text-xl font-semibold">
+          How it will work
+        </h2>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title}>
+              <Card className="h-full">
+                <CardHeader>
+                  <CardTitle>
+                    <h3 className="font-semibold">
+                      {index + 1}. {step.title}
+                    </h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>{step.body}</CardContent>
+              </Card>
+            </li>
+          ))}
+        </ol>
+        <HolidayMockup />
+      </section>
+
+      <section className="flex max-w-xl flex-col gap-3" aria-labelledby="beside-heading">
+        <h2 id="beside-heading" className="text-xl font-semibold">
+          Works beside your booking tool
+        </h2>
+        <p>
+          Keep using Time To Pet, Precise Petcare or whatever you use now. Sitslot holds the holiday list; you enter the
+          confirmed booking in your own tool as you do today.
+        </p>
+      </section>
+
+      <section className="flex max-w-xl flex-col gap-3" aria-labelledby="price-heading">
+        <h2 id="price-heading" className="text-xl font-semibold">
+          Planned price
+        </h2>
+        <p>
+          <strong className="text-2xl font-semibold">$8 a month</strong> for your business. Nothing to pay now.
+        </p>
       </section>
 
       {waitlist ? (
@@ -96,11 +163,10 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
             aria-labelledby="waitlist-heading"
           >
             <h2 id="waitlist-heading" className="text-xl font-semibold">
-              Join the waitlist
+              Join the early-access list
             </h2>
             {actionData?.joined ? (
               <FormAlert tone="success" title="You're on the list">
-                {/* Template copy */}
                 Thank you. We&apos;ll email you when {site.name} is ready.
               </FormAlert>
             ) : (
@@ -140,7 +206,7 @@ function WaitlistForm({
       </div>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">Business email</FieldLabel>
           <Input
             id="email"
             name="email"
@@ -153,14 +219,40 @@ function WaitlistForm({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="name">Name (optional)</FieldLabel>
+          <FieldLabel htmlFor="name">Business name (optional)</FieldLabel>
           <Input
             id="name"
             name="name"
-            autoComplete="name"
+            autoComplete="organization"
             maxLength={WAITLIST_LIMITS.name}
             defaultValue={failed?.values.name}
           />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="city">City (optional)</FieldLabel>
+          <Input
+            id="city"
+            name="city"
+            autoComplete="address-level2"
+            maxLength={WAITLIST_LIMITS.city}
+            defaultValue={failed?.values.city}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="bookingTool">Which booking tool do you use? (optional)</FieldLabel>
+          <NativeSelect
+            id="bookingTool"
+            name="bookingTool"
+            className="w-full"
+            defaultValue={failed?.values.bookingTool}
+          >
+            <NativeSelectOption value="">Choose one</NativeSelectOption>
+            {BOOKING_TOOLS.map((tool) => (
+              <NativeSelectOption key={tool} value={tool}>
+                {tool}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
         </Field>
         <Field>
           <FieldLabel htmlFor="answer">{WAITLIST_QUESTION} (optional)</FieldLabel>
@@ -178,7 +270,7 @@ function WaitlistForm({
       </FieldGroup>
       {waitlist.turnstileSiteKey ? <Turnstile siteKey={waitlist.turnstileSiteKey} attempt={actionData} /> : null}
       <Button type="submit" size="lg" className="self-start" disabled={submitting}>
-        {submitting ? "Joining…" : "Join the waitlist"}
+        {submitting ? "Joining…" : "Join the list"}
       </Button>
       <p className="text-sm text-muted-foreground">
         See{" "}
@@ -200,19 +292,18 @@ function PrivacyNote({ priceClick }: { priceClick: boolean }) {
       </h2>
       <div className="flex flex-col gap-3 text-sm text-muted-foreground">
         <p>
-          <strong className="font-semibold text-foreground">What we store:</strong> your email address, your name and
-          answer if you add them, the date, and which link brought you here.
+          We store your business email and the answers you give here, with the date and which link brought you, to tell
+          you when {site.name} is ready and to learn how sitters handle holiday bookings. No tracking pixels, and we
+          never share it. Ask us to delete it any time at{" "}
+          <a className="font-medium text-primary underline underline-offset-4" href={`mailto:${PRIVACY_EMAIL}`}>
+            {PRIVACY_EMAIL}
+          </a>
+          .
         </p>
         <p>
-          <strong className="font-semibold text-foreground">Why:</strong> to decide whether to build {site.name}, and to
-          email you about it. We may quote answers without your name. We don&apos;t sell or share your details. If we
-          decide not to build it, we delete the list.
-        </p>
-        <p>
-          <strong className="font-semibold text-foreground">Also:</strong> we count page views by day and source,
-          without cookies. To stop spam, we keep a scrambled form of your network address when you use the form, and
-          delete it at the next visit to this site after a day. Cloudflare hosts this site and runs the spam check. If
-          you have an account, we count how many days you use it and note the last one, not what you do.
+          We also count page views by day and source, without cookies. To stop spam, we keep a scrambled form of your
+          network address when you use the form, and delete it at the next visit to this site after a day. Cloudflare
+          hosts this site and runs the spam check.
         </p>
         {priceClick ? (
           <p>
@@ -221,15 +312,6 @@ function PrivacyNote({ priceClick }: { priceClick: boolean }) {
             delete it the next day. Nothing is sold and no payment details are asked for.
           </p>
         ) : null}
-        <p>
-          <strong className="font-semibold text-foreground">Deletion:</strong> email{" "}
-          <a className="font-medium text-primary underline underline-offset-4" href={`mailto:${PRIVACY_EMAIL}`}>
-            {PRIVACY_EMAIL}
-          </a>{" "}
-          from the address you signed up with to see or delete what we hold. If you have an account, you can download or
-          delete everything from your account page, and deleting it removes the waitlist entry with the same address
-          too.
-        </p>
       </div>
     </section>
   );

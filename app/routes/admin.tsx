@@ -524,7 +524,9 @@ function Waitlist({
                 <div className="flex min-w-0 flex-col gap-1 text-sm">
                   <p className="font-semibold break-all">{row.email}</p>
                   <p className="text-muted-foreground">
-                    {[row.name, row.utmSource, `${dateFormat.format(row.createdAt)} UTC`].filter(Boolean).join(" · ")}
+                    {[row.name, row.city, row.bookingTool, row.utmSource, `${dateFormat.format(row.createdAt)} UTC`]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                   {row.answer ? <p className="whitespace-pre-line">{row.answer}</p> : null}
                 </div>

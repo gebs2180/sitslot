@@ -11,7 +11,7 @@ import { log } from "./log.server";
 import { clientKey, deleteOldAttempts, takeAttempt } from "./rate-limit.server";
 import { trafficSource } from "./traffic";
 import { verifyTurnstile } from "./turnstile.server";
-import { HONEYPOT_FIELD, TURNSTILE_FIELD, WAITLIST_LIMITS } from "./waitlist";
+import { BOOKING_TOOLS, HONEYPOT_FIELD, TURNSTILE_FIELD, WAITLIST_LIMITS } from "./waitlist";
 
 const HOUR_MS = 60 * 60 * 1000;
 /** Counts every try that passes validation, including ones the spam check then refuses. */
@@ -34,6 +34,10 @@ const WaitlistInput = z.object({
     .max(WAITLIST_LIMITS.email, "That email address is too long.")
     .pipe(z.email("Enter your email address, like you@example.com.")),
   name: optionalText(WAITLIST_LIMITS.name, "Keep the name under 120 characters."),
+  city: optionalText(WAITLIST_LIMITS.city, "Keep the city under 120 characters."),
+  bookingTool: z
+    .enum(["", ...BOOKING_TOOLS], "Choose a booking tool from the list, or leave it blank.")
+    .transform((value) => value || null),
   answer: optionalText(WAITLIST_LIMITS.answer, "Keep your answer under 1,000 characters."),
 });
 
@@ -51,6 +55,8 @@ export async function joinWaitlist(app: AppContext, request: Request, form: Form
   const values: WaitlistValues = {
     email: formText(form, "email"),
     name: formText(form, "name"),
+    city: formText(form, "city"),
+    bookingTool: formText(form, "bookingTool"),
     answer: formText(form, "answer"),
   };
   const refuse = (status: number, error: string): JoinResult => ({ joined: false, status, error, values });

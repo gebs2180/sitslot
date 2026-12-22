@@ -1,6 +1,6 @@
-# Monitoring and switches: App Template
+# Monitoring and switches: Sitslot
 
-What tells Zach that App Template is broken, and the switches he can flip without a code change. Incidents and what to
+What tells Zach that Sitslot is broken, and the switches he can flip without a code change. Incidents and what to
 do about them are in [runbook.md](runbook.md); deploys in [../deploy.md](../deploy.md). Commands are PowerShell, run in
 this app's clone. Every one changes the live Worker or an account: Zach runs them, sessions don't.
 

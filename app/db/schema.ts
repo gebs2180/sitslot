@@ -120,8 +120,12 @@ export const waitlist = sqliteTable("waitlist", {
     .$defaultFn(() => crypto.randomUUID()),
   /** Lowercased, so one address joins once. */
   email: text("email").notNull().unique(),
-  /** Optional: their name or their business's. */
+  /** Optional: their business's name. */
   name: text("name"),
+  /** Optional: the city they work in. */
+  city: text("city"),
+  /** Optional: one of BOOKING_TOOLS (app/lib/waitlist.ts), as shown in the form. */
+  bookingTool: text("booking_tool"),
   /** Optional: their answer to the form's one question (WAITLIST_QUESTION in app/lib/waitlist.ts). */
   answer: text("answer"),
   /** One of TRAFFIC_SOURCES (app/lib/traffic.ts). */
