@@ -1,0 +1,504 @@
+/* The app's own colors (app/app.css), plus its dark green for the evening scenes and amber for the freed day. */
+:root {
+  --background: oklch(0.985 0.004 85);
+  --foreground: oklch(0.21 0.012 85);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.42 0.08 160);
+  --muted: oklch(0.95 0.006 85);
+  --muted-foreground: oklch(0.45 0.012 85);
+  --accent: oklch(0.94 0.025 160);
+  --accent-foreground: oklch(0.32 0.06 160);
+  --border: oklch(0.89 0.008 85);
+  --night: oklch(0.25 0.045 165);
+  --night-high: oklch(0.33 0.05 163);
+  --night-line: oklch(0.43 0.05 162);
+  --cream: oklch(0.96 0.02 90);
+  --amber: oklch(0.8 0.14 78);
+  --amber-soft: oklch(0.93 0.065 85);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--foreground);
+  font-family: "Atkinson Hyperlegible Next Variable", sans-serif;
+  font-size: 34px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+#stage > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+#stage > .back {
+  width: 1920px;
+  height: 1080px;
+}
+.day-back {
+  background: var(--background);
+}
+.night-back {
+  background: var(--night);
+}
+svg {
+  display: block;
+}
+
+/* Evening: the title, the paper week and the messages */
+.title {
+  width: 1740px;
+  color: var(--cream);
+  font-size: 84px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.wall {
+  width: 1240px;
+  height: 740px;
+}
+.column {
+  position: absolute;
+  top: 0;
+  width: 190px;
+}
+.column h3 {
+  height: 60px;
+  color: var(--cream);
+  font-size: 38px;
+  font-weight: 600;
+  text-align: center;
+}
+.slot {
+  position: absolute;
+  left: 0;
+  width: 190px;
+  height: 102px;
+  border-radius: 16px;
+  background: var(--night-high);
+}
+.slot.gap {
+  border: 5px dashed var(--amber);
+  background: transparent;
+}
+.visit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--cream);
+}
+.visit svg {
+  width: 88px;
+  height: 88px;
+}
+.visit.leaving {
+  background: var(--amber);
+}
+.bubble {
+  max-width: 800px;
+  padding: 18px 32px 22px;
+  border-radius: 34px 34px 34px 8px;
+  background: var(--cream);
+  font-size: 44px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px oklch(0.12 0.03 165 / 45%);
+}
+.bubble small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 32px;
+}
+.bubble.sent {
+  border-radius: 34px 34px 8px 34px;
+  background: oklch(0.82 0.08 160);
+}
+.bubble.sent small {
+  color: var(--accent-foreground);
+}
+.bubble.missed {
+  border-radius: 34px;
+  background: oklch(0.9 0.05 35);
+}
+.bubble.first {
+  width: 440px;
+  white-space: normal;
+}
+.question {
+  color: var(--cream);
+  font-size: 112px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The name, and the lists that the messages turn into */
+.name {
+  font-size: 220px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.promise {
+  width: 860px;
+  font-size: 76px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+.pill {
+  padding: 14px 32px 18px;
+  border-radius: 18px;
+  background: var(--amber);
+  color: var(--foreground);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.holiday {
+  width: 480px;
+  height: 640px;
+  padding: 44px 40px;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 16px 50px oklch(0.3 0.03 160 / 16%);
+}
+.holiday h3 {
+  margin-bottom: 30px;
+  font-size: 50px;
+  font-weight: 650;
+}
+.holiday p {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 88px;
+  border-top: 2px solid var(--border);
+}
+.holiday i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.holiday b {
+  height: 20px;
+  border-radius: 10px;
+  background: var(--border);
+}
+.holiday .on i {
+  background: var(--primary);
+}
+.holiday .on b {
+  background: oklch(0.72 0.07 160);
+}
+
+/* The plan: words on the left, the mockup on the right */
+.plan {
+  font-size: 40px;
+}
+.step {
+  width: 570px;
+}
+.step h2 {
+  font-size: 74px;
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  line-height: 1.06;
+}
+.step p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 540px;
+  padding-left: 28px;
+  border-left: 8px solid var(--primary);
+  font-size: 50px;
+  line-height: 1.18;
+}
+.days.top {
+  margin-top: 0;
+}
+.window {
+  width: 1130px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 16px 50px oklch(0.3 0.03 160 / 14%);
+}
+.label {
+  height: 72px;
+  padding: 12px 38px;
+  border-bottom: 2px solid var(--border);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 36px;
+  font-weight: 650;
+}
+.body {
+  position: relative;
+  padding: 26px 38px 34px;
+}
+.split {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.soft {
+  color: var(--muted-foreground);
+}
+.big {
+  font-size: 44px;
+  font-weight: 650;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+.cell {
+  padding: 10px 0 12px 14px;
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  background: var(--muted);
+  font-size: 32px;
+  line-height: 1.2;
+}
+.cell b {
+  display: block;
+  font-size: 46px;
+  font-weight: 650;
+}
+.cell span {
+  color: var(--muted-foreground);
+}
+.cell.open {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.cell.open span {
+  color: inherit;
+  font-weight: 650;
+}
+.cell.freed {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+.lit {
+  border-radius: 8px;
+  background: var(--amber-soft);
+  box-shadow: 0 0 0 8px var(--amber-soft);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 18px 0;
+}
+.fields p {
+  padding: 10px 20px 12px;
+  border: 2px dashed oklch(0.7 0.01 85);
+  border-radius: 12px;
+  color: var(--muted-foreground);
+}
+.lookalike {
+  width: fit-content;
+  padding: 10px 24px 12px;
+  border: 3px dashed var(--primary);
+  border-radius: 12px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.rows {
+  position: relative;
+  margin-top: 18px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+}
+.rank {
+  position: absolute;
+  left: 22px;
+  color: var(--muted-foreground);
+}
+.row {
+  position: absolute;
+  left: 58px;
+  display: grid;
+  grid-template-columns: 285px 208px 222px 1fr;
+  align-items: center;
+  width: 986px;
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--card);
+}
+.row strong {
+  display: block;
+  font-size: 38px;
+  font-weight: 650;
+}
+.row mark {
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.row mark.on {
+  background: oklch(0.86 0.07 160);
+  box-shadow: 0 0 0 5px oklch(0.86 0.07 160);
+  color: var(--accent-foreground);
+}
+.badge {
+  justify-self: end;
+  padding: 5px 16px 8px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 32px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge.sent {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--background);
+}
+.badge.yes {
+  border-color: var(--amber);
+  background: var(--amber);
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 136px;
+  margin-top: 20px;
+  padding: 0 24px;
+  border: 3px solid var(--primary);
+  border-radius: 14px;
+  font-size: 35px;
+}
+.notice svg {
+  flex: none;
+  width: 92px;
+  height: 92px;
+}
+.decide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 1010px;
+  height: 166px;
+  padding: 0 44px;
+  border-radius: 24px;
+  background: var(--night);
+  color: var(--cream);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 16px 50px oklch(0.2 0.03 160 / 40%);
+}
+.decide b {
+  width: 300px;
+  padding: 18px 0 24px;
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--foreground);
+  font-weight: 650;
+  text-align: center;
+}
+.decide b.done {
+  background: oklch(0.8 0.09 160);
+}
+.tap {
+  width: 74px;
+  height: 74px;
+  border: 5px solid var(--cream);
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+/* Beside the booking tool */
+.tool {
+  width: 1130px;
+  padding: 30px 38px 38px;
+  border-radius: 24px;
+  background: oklch(0.9 0.008 85);
+}
+.tool p {
+  display: flex;
+  align-items: center;
+  height: 88px;
+  margin-top: 14px;
+  padding: 0 28px;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 40px;
+}
+.tool p.new {
+  border: 4px solid var(--amber);
+  background: var(--amber-soft);
+  font-weight: 650;
+}
+.arrow {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--primary);
+  font-size: 46px;
+  font-weight: 650;
+}
+
+/* The end, and the thumbnail */
+.end {
+  width: 1920px;
+  color: var(--cream);
+  text-align: center;
+}
+.end p {
+  width: fit-content;
+  margin: 0 auto;
+}
+.end .name {
+  font-size: 230px;
+}
+.end .what {
+  margin-top: 26px;
+  font-size: 66px;
+}
+.end .pill {
+  margin-top: 40px;
+  font-size: 58px;
+}
+.end .address {
+  margin-top: 34px;
+  font-size: 104px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.thumb {
+  width: 1120px;
+  color: var(--cream);
+  font-size: 150px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}

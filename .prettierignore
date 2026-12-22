@@ -10,3 +10,7 @@ migrations/meta/
 app/db/auth-schema.ts
 reports/
 .stryker-tmp/
+
+# The demo video: what a render leaves behind
+video/.cache/
+video/out/
