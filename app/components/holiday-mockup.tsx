@@ -48,7 +48,7 @@ export function HolidayMockup() {
           <p className={LOOKALIKE_BUTTON}>Share your request page</p>
         </div>
 
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-7">
+        <ul className="grid grid-cols-3 gap-2 min-[360px]:grid-cols-4 sm:grid-cols-7">
           {DAYS.map(({ day, booked, note }) => (
             <li
               key={day}
@@ -69,8 +69,9 @@ export function HolidayMockup() {
             <p className="text-muted-foreground">Regulars first, then by time of request</p>
           </div>
           <p className="rounded-md border border-primary p-3">
-            Client 3 cancelled Dec 24. Offer sent to <strong className="font-semibold">Client 11</strong>. If
-            there&apos;s no answer by 8 PM, it goes to the next.
+            Client 3 cancelled Dec 24. Offer sent to{" "}
+            <strong className="font-semibold whitespace-nowrap">Client 11</strong>. If there&apos;s no answer by 8 PM,
+            it goes to the next.
           </p>
           <ol className="flex flex-col divide-y divide-border rounded-md border border-border">
             {WAITING.map(({ client, about, dates, asked, status }, index) => (
@@ -97,12 +98,12 @@ export function HolidayMockup() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border pt-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="grid gap-x-6 gap-y-3 border-t border-border pt-6 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:flex-col sm:justify-start">
             <p className="text-base font-semibold">What clients see</p>
             <p className="text-muted-foreground">Your request page</p>
           </div>
-          <div className="flex max-w-sm flex-col gap-3 rounded-md border border-border p-4">
+          <div className="flex flex-col gap-3 rounded-md border border-border p-4 sm:row-span-2">
             <p className="text-base font-semibold">Request holiday care</p>
             <p>
               Dec 27: <strong className="font-semibold">2 of 6 visits open</strong>

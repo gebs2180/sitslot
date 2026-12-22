@@ -126,7 +126,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
         <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li key={step.title}>
-              <Card className="h-full">
+              <Card className="h-full gap-2">
                 <CardHeader>
                   <CardTitle>
                     <h3 className="font-semibold">
@@ -134,12 +134,14 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
                     </h3>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>{step.body}</CardContent>
+                <CardContent className="text-base">{step.body}</CardContent>
               </Card>
             </li>
           ))}
         </ol>
-        <HolidayMockup />
+        <div className="mt-4">
+          <HolidayMockup />
+        </div>
       </section>
 
       <section className="flex max-w-xl flex-col gap-3" aria-labelledby="beside-heading">
@@ -277,7 +279,7 @@ function WaitlistForm({
         </Field>
       </FieldGroup>
       {waitlist.turnstileSiteKey ? <Turnstile siteKey={waitlist.turnstileSiteKey} attempt={actionData} /> : null}
-      <Button type="submit" size="lg" className="self-start" disabled={submitting}>
+      <Button type="submit" size="lg" className="w-full sm:w-fit" disabled={submitting}>
         {submitting ? "Joining…" : "Join the list"}
       </Button>
       <p className="text-sm text-muted-foreground">
