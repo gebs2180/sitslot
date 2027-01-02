@@ -118,8 +118,14 @@ fixed.
   ```
 
   `email.sent` means Resend took it; `auth.email.failed` means it didn't, and the line says why.
+  `auth.email.limited` means the address has had its 3 emails of that kind this hour, or 6 in a day. Emails that failed
+  don't count.
 
 - **Likely causes:**
+  - **`auth.email.limited`:** Resend took the earlier emails, so look those up there; the newest link works for 1 hour.
+    They can ask again an hour after the first one, or, past the day's 6, the next day. For `verification` there are two
+    other ways, each with its own count: signing in sends a new link, and **Forgot your password?** confirms the address
+    too.
   - **HTTP 429 from Resend:** the daily or monthly quota (on the free plan, 100 a day shared by every app and
     project on the account). Resend doesn't queue or retry it: the email is lost. Wait for the next UTC day, or
     Zach moves the plan up.

@@ -35,6 +35,18 @@ describe("Resend mailer", () => {
     });
   });
 
+  it("logs that an email went out without its address or subject: a subject can name a person", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const fetchStub = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ id: "email_123" })));
+    const mailer = createResendMailer({ apiKey: "re_x", from: "a@b.test", userAgent: "ua", fetch: fetchStub });
+    await mailer.send({ ...message, subject: "App feedback from pat@example.test" });
+    const lines = info.mock.calls.map((call) => JSON.stringify(call)).join("\n");
+    expect(lines).toContain("email.sent");
+    expect(lines).not.toContain("feedback from");
+    expect(lines).not.toContain("@example.test");
+    vi.restoreAllMocks();
+  });
+
   it("throws with the status when Resend refuses", async () => {
     const fetchStub = vi.fn<typeof fetch>(() =>
       Promise.resolve(Response.json({ message: "The domain is not verified" }, { status: 403 })),

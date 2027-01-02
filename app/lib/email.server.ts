@@ -75,7 +75,8 @@ export function createResendMailer(options: {
         throw new EmailSendError(`Resend responded ${response.status}: ${detail}`, response.status);
       }
       const result = await response.json<{ id?: string }>();
-      log.info("email.sent", { provider: "resend", emailId: result.id, subject: message.subject });
+      // No subject: like the address, it stays out of the logs.
+      log.info("email.sent", { provider: "resend", emailId: result.id });
     },
   };
 }
