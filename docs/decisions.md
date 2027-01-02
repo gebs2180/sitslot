@@ -37,6 +37,11 @@ Each with who made it and when. New decisions go here; one that sets a rule also
   data collection off and events scrubbed; `Reply-To: SUPPORT_EMAIL`; the maintenance banner as a secret so it needs
   no code deploy; email alerts, counter and daily summary on the app's own Resend; the CI migration guard. Which
   Sentry account and the support promise are Zach's (queue G2, G3). (Session, 2026-12-15)
+- One address gets at most 3 account emails of a kind an hour and 6 a day, as in Bowerkeep. The count reuses
+  `form_rate_limit`, so there is no migration; answers never change, so the pages say "look for our newest link" rather
+  than "sent". The confirmation link a sign-in sends has its own count, so someone with their password can still get one.
+  A failed email isn't counted: after an outage people need a link at once. (Zach asked for the limit; numbers and
+  design: Session, 2026-12-28; ported here: Session, 2027-01-01)
 - `ACCESS_MODE` (`open`, `invite`, `closed`) replaces `PUBLIC_SIGNUP`, with invite codes checked inside Better Auth
   and made in `/admin`, and a welcome email after verification (app-first review, section 5, row 2). The template
   default stays `"open"`; each app's mode is Zach's call. (Session, 2026-12-18)
